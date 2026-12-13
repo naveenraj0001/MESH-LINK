@@ -260,5 +260,16 @@ class MeshDutyCycleService : Service() {
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
+    @SuppressLint("MissingPermission")
+    override fun onDestroy() {
+        try {
+            bleScanner?.stopScan(scanCallback)
+        } catch (_: Exception) {
+        }
+        handler.removeCallbacksAndMessages(null)
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        super.onDestroy()
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 }
