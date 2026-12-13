@@ -50,13 +50,19 @@ class MainActivity : AppCompatActivity() {
                 MeshDutyCycleService.EVENT_RADIO_STATE -> {
                     val state = intent.getStringExtra(MeshDutyCycleService.EXTRA_TEXT) ?: return
                     tvRadioState.text = state
+                    if (state.contains("BURST")) {
+                        MeshAnimator.pulseRadioBurst(tvRadioState)
+                    }
                 }
+
                 MeshDutyCycleService.EVENT_LOCKED_PACKET_ARRIVED -> {
                     lockedPacketSenderId = intent.getIntExtra(MeshDutyCycleService.EXTRA_SRC_ID, -1)
                     lockedPacketPayload = intent.getByteArrayExtra(MeshDutyCycleService.EXTRA_PAYLOAD)
                     tvVaultStatus.text = "STATUS: LOCKED MESSAGE FROM NODE #$lockedPacketSenderId"
+                    MeshAnimator.flashVaultCard(tvVaultStatus)
                     Toast.makeText(this@MainActivity, "Encrypted Alert Arrived!", Toast.LENGTH_SHORT).show()
                 }
+
             }
         }
     }
@@ -121,12 +127,14 @@ class MainActivity : AppCompatActivity() {
             try {
                 val decryptedText = CryptoVault.decryptPacket(payload, myNodeId, pin)
                 tvVaultStatus.text = "DECRYPTED (Node #$lockedPacketSenderId): $decryptedText"
+                MeshAnimator.flashVaultCard(tvVaultStatus)
                 appendLog("[VAULT] Decrypted successfully -> Speaking aloud.")
                 voiceManager.announceEmergencyMessage(lockedPacketSenderId, decryptedText)
                 CryptoVault.secureWipe(lockedPacketPayload)
                 lockedPacketPayload = null
             } catch (e: Exception) {
                 tvVaultStatus.text = "STATUS: ACCESS DENIED (Wrong Key)"
+                MeshAnimator.shakeOnWrongKey(etVaultPin)
                 voiceManager.playAccessDeniedTone()
                 appendLog("[SECURITY] Decryption failed! Wrong key or tampered packet.")
             }

@@ -32,7 +32,9 @@
         android:allowBackup="false"
         android:label="MESH+LINK"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
+        android:theme="@style/Theme.Material3.DayNight.NoActionBar"
+        android:icon="@drawable/ic_mesh_logo"
+        android:roundIcon="@drawable/ic_mesh_logo">
 
         <activity
             android:name=".MainActivity"
